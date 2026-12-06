@@ -5,6 +5,7 @@ using UnityEngine.UI;
 /// Attach to a UI Button (or any GameObject) and wire the DoReset() method to the button's OnClick.
 /// Resets the current plane and returns the camera to the slingshot view.
 /// Disables any FollowCam while returning so the two don't fight.
+/// Compatible with Unity 2022.3+.
 /// </summary>
 public class ResetBoard : MonoBehaviour
 {
@@ -56,6 +57,7 @@ public class ResetBoard : MonoBehaviour
 
     /// <summary>
     /// Call this from a UI Button's OnClick event.
+    /// Destroys the plane and returns the camera to the slingshot.
     /// </summary>
     public void DoReset()
     {
@@ -90,6 +92,19 @@ public class ResetBoard : MonoBehaviour
         }
 
         Debug.Log("Board reset. Camera returning to slingshot.");
+    }
+
+    /// <summary>
+    /// Return the camera to the slingshot view without destroying the plane.
+    /// Useful if you want the player to see the landing before the view comes back.
+    /// </summary>
+    public void ReturnCameraOnly()
+    {
+        if (followCam != null)
+            followCam.enabled = false;
+
+        returningCamera = true;
+        Debug.Log("Camera returning to slingshot (plane left in place).");
     }
 
     void DestroyExistingPlanes()
