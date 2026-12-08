@@ -34,6 +34,9 @@ public class GameOverScreen : MonoBehaviour
     [Tooltip("How long the plane must be slow before counting as a miss")]
     public float settleTimeRequired = 1.5f;
 
+    [Tooltip("Speed a plane must exceed at least once before we start watching it for a miss (prevents the idle slingshot plane from counting as a fail)")]
+    public float launchSpeedThreshold = 2.5f;
+
     [Tooltip("How many times the title flashes when Game Over appears")]
     public int flashCount = 6;
 
@@ -54,6 +57,7 @@ public class GameOverScreen : MonoBehaviour
     private readonly HashSet<PaperPlaneController> trackedPlanes = new HashSet<PaperPlaneController>();
     private readonly Dictionary<PaperPlaneController, float> slowTimers = new Dictionary<PaperPlaneController, float>();
     private readonly HashSet<PaperPlaneController> resolvedPlanes = new HashSet<PaperPlaneController>();
+    private readonly HashSet<PaperPlaneController> launchedPlanes = new HashSet<PaperPlaneController>();
 
     private bool gameOverShown;
 
@@ -114,6 +118,21 @@ public class GameOverScreen : MonoBehaviour
 
             float speed = rb.velocity.magnitude;
 
+            // Only start watching for a settle/miss after the plane has actually been launched
+            if (!launchedPlanes.Contains(plane))
+            {
+                if (speed >= launchSpeedThreshold)
+                {
+                    launchedPlanes.Add(plane);
+                    slowTimers[plane] = 0f;
+                }
+                else
+                {
+                    // Still sitting on the slingshot — ignore
+                    continue;
+                }
+            }
+
             if (speed < settleSpeedThreshold)
             {
                 slowTimers[plane] += Time.deltaTime;
@@ -133,6 +152,7 @@ public class GameOverScreen : MonoBehaviour
         {
             trackedPlanes.Remove(p);
             slowTimers.Remove(p);
+            launchedPlanes.Remove(p);
         }
     }
 
@@ -189,6 +209,7 @@ public class GameOverScreen : MonoBehaviour
             trackedPlanes.Remove(plane);
             slowTimers.Remove(plane);
             resolvedPlanes.Remove(plane);
+            launchedPlanes.Remove(plane);
         }
     }
 
@@ -241,6 +262,7 @@ public class GameOverScreen : MonoBehaviour
         trackedPlanes.Clear();
         slowTimers.Clear();
         resolvedPlanes.Clear();
+        launchedPlanes.Clear();
     }
 
     /// <summary>
